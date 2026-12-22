@@ -955,7 +955,22 @@
     "type_equivalents_fix": "Equivalents fix",
     "error_too_many": "That's too many words. Keep it to the most common ones.",
     "error_duplicate": "The same word appears twice.",
-    "error_too_long": "A new word or phrase can be at most 60 characters."
+    "error_too_long": "A new word or phrase can be at most 60 characters.",
+    "fix_line_prompt": "Spotted something wrong?",
+    "fix_line_link": "Suggest a fix",
+    "fix_sheet_title": "Suggest a fix for {word}",
+    "fix_step": "{n} of {total}",
+    "fix_pick_meaning": "Choose the meaning you want to fix.",
+    "fix_meaning": "Meaning {n}",
+    "fix_all_meanings": "All meanings",
+    "fix_what": "What would you like to fix?",
+    "fix_opt_definition": "Improve this meaning",
+    "fix_opt_definition_hint": "Write it more clearly, or add a new meaning",
+    "fix_opt_example": "Fix the example and its translations",
+    "fix_opt_add_example": "Add a new example",
+    "fix_opt_eq_sw": "Swahili words for it",
+    "fix_opt_eq_en": "English words for it",
+    "fix_example_label": "Example"
   },
   "review": {
     "ui_alone_off": "Interface fixes need two reviewers; other changes only when no one else could confirm.",
