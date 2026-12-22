@@ -15,7 +15,8 @@ import { ShareMenu } from '@/components/ShareMenu/ShareMenu';
 import { useShareCard } from '@/hooks/useShareCard';
 import type { DictionaryEntry } from '@/lib/dictionary/types';
 import type { WordEntry } from '@/lib/contributions/apply/words';
-import { useWordForms, NewWordNote, VariantsLine, HeadwordCredit, ImproveLink, WordSuggest, canSuggest } from '@/components/Contribute/WordContribute';
+import { useWordForms, NewWordNote, VariantsLine, HeadwordCredit, WordSuggest, canSuggest } from '@/components/Contribute/WordContribute';
+import { WordFixSheet } from '@/components/Contribute/WordFixSheet';
 import { NewWordForm } from '@/components/Contribute/WordForms';
 import { CreditsProvider, CreditLine, provenanceIds } from '@/components/Contribute/Credits';
 import { takeResumeIntent } from '@/lib/contributions/client';
@@ -339,26 +340,11 @@ function EntrySection({
 }) {
   const t = useTranslations();
   const { locale } = useLocale();
-  const { open, forms, panelKey, fixing, setFixing } = useWordForms(entry);
-  const fixable = !entry.is_redirect && !(entry as WordEntry).provisional && contributions === 'all' && canSuggest(entry);
-  // Fix mode on: focus the first "Fix this example" (or "Fix") and bring it into view; off: back to the menu.
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const wasFixing = useRef(false);
-  useEffect(() => {
-    const root = bodyRef.current;
-    if (!root) return;
-    if (fixing && !wasFixing.current) {
-      const first = root.querySelector<HTMLElement>('[data-example-fix], [data-equivalents-fix]');
-      first?.scrollIntoView({ block: 'center' });
-      first?.focus();
-    }
-    if (!fixing && wasFixing.current) root.querySelector<HTMLElement>('[data-word-suggest]')?.focus();
-    wasFixing.current = fixing;
-  }, [fixing]);
+  const { open, forms, panelKey } = useWordForms(entry);
   const provenance = (entry as WordEntry).provenance;
 
   return (
-    <div className={styles.entryBody} ref={bodyRef}>
+    <div className={styles.entryBody}>
       <NewWordNote entry={entry} />
       {isHomonym && (
         <div className={styles.homonymLabel}>
@@ -419,14 +405,6 @@ function EntrySection({
                   <div key={i} className={styles.example}>
                     <p className={styles.exDg}>{ex.dg}</p>
                     {translation && <p className={styles.exEn}>{translation}</p>}
-                    {/* Fix mode: the Digo and both translations are fixed together (spec 34 §20). */}
-                    {fixing && fixable && (
-                      <button type="button" className={contrib.textBtn} data-example-fix=""
-                        aria-label={`${t.contribute.ex_fix_pencil}: ${ex.dg}`}
-                        onClick={() => open({ kind: 'example_fix', sense: sense.sense_id, index: i })}>
-                        {t.contribute.ex_fix_pencil}
-                      </button>
-                    )}
                   </div>
                 );
               })}
@@ -437,9 +415,6 @@ function EntrySection({
           )}
           {(sense.examples.some((ex) => ex.c) || provenance?.[`senses.${sense.sense_id}.examples`]) && (
             <CreditLine ids={[...new Set([...sense.examples.flatMap((ex) => (ex.c ? [ex.c] : [])), ...(provenance?.[`senses.${sense.sense_id}.examples`] ?? []).map((e) => e.c)])]} />
-          )}
-          {!entry.is_redirect && !(entry as WordEntry).provisional && contributions === 'all' && canSuggest(entry) && (
-            <ImproveLink onClick={() => open({ kind: 'definition', sense: sense.sense_id })} />
           )}
           {sense.synonyms_dg.length > 0 && (
             <p className={styles.synonyms}>
@@ -465,10 +440,8 @@ function EntrySection({
       ))}
 
       {(() => {
-        // In fix mode both lines show, even in their own language or empty, each with "Fix" (spec 34 §20.5).
-        const fixMode = fixing && fixable;
-        const showEn = fixMode || (locale !== 'en' && entry.equivalents_en.length > 0);
-        const showSw = fixMode || (locale !== 'sw' && entry.equivalents_sw.length > 0);
+        const showEn = locale !== 'en' && entry.equivalents_en.length > 0;
+        const showSw = locale !== 'sw' && entry.equivalents_sw.length > 0;
         if (!showEn && !showSw) return null;
         const line = (lang: 'en' | 'sw') => {
           const list = lang === 'en' ? entry.equivalents_en : entry.equivalents_sw;
@@ -477,16 +450,7 @@ function EntrySection({
             <>
               <p>
                 <span className={styles.equivLabel}>{lang === 'en' ? t.dictionary.equivalents_en : t.dictionary.equivalents_sw}:</span>{' '}
-                {list.join(', ') || '—'}
-                {fixMode && (
-                  <>
-                    {' '}
-                    <button type="button" className={contrib.textBtn} data-equivalents-fix="" onClick={() => open({ kind: 'equivalents', lang })}
-                      aria-label={lang === 'en' ? t.contribute.eq_fix_title_en : t.contribute.eq_fix_title_sw}>
-                      {t.contribute.eq_fix_pencil}
-                    </button>
-                  </>
-                )}
+                {list.join(', ')}
               </p>
               {credit && <CreditLine ids={credit.map((e) => e.c)} />}
             </>
@@ -520,16 +484,8 @@ function EntrySection({
         </div>
       )}
 
-      {fixing && fixable && (
-        <button type="button" className={contrib.textBtn} onClick={() => setFixing(false)}>{t.contribute.tf_mode_off}</button>
-      )}
-      {!entry.is_redirect && canSuggest(entry) && (
-        <WordSuggest entry={entry} open={open} panelKey={panelKey} contributions={contributions}
-          onFix={fixable ? () => {
-            setFixing(true);
-            track('contribute', 'dictionary', 'fix_mode_on', { id: entry.id });
-          } : undefined} />
-      )}
+      {/* Suggestions under review for this entry; the way in to suggest is one line at the end (UX-4). */}
+      {!entry.is_redirect && canSuggest(entry) && <WordSuggest entry={entry} open={open} panelKey={panelKey} contributions={contributions} hideMenu />}
       {forms}
     </div>
   );
@@ -696,6 +652,8 @@ function WordView({ headword, nav, query, contributions = 'all' }: { headword: s
           {redirectEntries.map((entry) => (
             <EntrySection key={entry.id} entry={entry} isHomonym={false} nav={nav} contributions={contributions} />
           ))}
+
+          <WordFixSheet headword={primary.headword} entries={mainEntries} contributions={contributions} />
         </article>
         </CreditsProvider>
       )}

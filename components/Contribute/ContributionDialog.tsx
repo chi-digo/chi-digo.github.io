@@ -30,6 +30,8 @@ interface ContributionDialogProps {
   type: ContributionType;
   title: string;
   intro?: string;
+  /** What the suggestion is about, quoted above the form (the meaning chosen in the fix sheet, UX-4). */
+  quote?: ReactNode;
   target?: Target;
   /** Identifies the draft (e.g. `plant_name:mnazi`), so each form keeps its own. */
   draftKey: string;
@@ -69,7 +71,7 @@ export function ContributionDialog(props: ContributionDialogProps) {
 }
 
 function OpenDialog({
-  onClose, type, title, intro, target, draftKey, resume, children, payload, askSource = false, hideSubmit = false, onSubmitted,
+  onClose, type, title, intro, quote, target, draftKey, resume, children, payload, askSource = false, hideSubmit = false, onSubmitted,
 }: ContributionDialogProps) {
   const { user, loading: authLoading } = useAuth();
   const t = useTranslations();
@@ -231,6 +233,7 @@ function OpenDialog({
   } else {
     body = (
       <div className={styles.form}>
+        {quote && <div className={styles.quote}>{quote}</div>}
         {intro && <p className={styles.intro}>{intro}</p>}
         {children}
         {askSource && (
