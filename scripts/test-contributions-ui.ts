@@ -264,11 +264,14 @@ async function main() {
     };
     await d.evaluate(() => localStorage.setItem('contrib-region', 'tanga'));
     await d.goto(`${BASE}${WORD}`);
-    check('the word page offers "Suggest an edit"', await visible(d, 'Suggest an edit'));
-    check('…and "Improve this definition" per meaning', await visible(d, 'Improve this definition'));
-    await d.getByRole('button', { name: 'Suggest an edit' }).click();
+    // One quiet way in at the end of the page, nothing between the meanings (ISSUES UX-4).
+    check('the word page ends with "Spotted something wrong? Suggest a fix"', await visible(d, 'Spotted something wrong?'));
+    check('…and no suggestion links between the meanings', (await d.getByText('Improve this definition').count()) === 0);
+    await d.getByRole('button', { name: 'Suggest a fix' }).click();
+    check('one meaning: the sheet goes straight to what to fix, with the meaning quoted', await visible(d, 'What would you like to fix?'));
+    await shot(d, '14b-fix-sheet');
     await shot(d, '14-word-menu');
-    await d.getByRole('menuitem', { name: 'Add an example sentence' }).click();
+    await d.getByRole('button', { name: 'Add a new example' }).click();
     await d.getByRole('textbox', { name: 'The sentence in Digo', exact: true }).fill('Ni majaribio ya UI.');
     await d.getByRole('button', { name: 'Send suggestion' }).click();
     check('example sent', await visible(d, 'Asante!', 45000));
@@ -276,8 +279,8 @@ async function main() {
     await d.goto(`${BASE}${WORD}`);
     check('the example shows on the word', await visible(d, 'Ni majaribio ya UI.'));
     check('…with its credit line', await visible(d, 'Suggested by a Digo speaker'));
-    await d.getByRole('button', { name: 'Suggest an edit' }).click();
-    await d.getByRole('menuitem', { name: 'Another spelling or regional form' }).click();
+    await d.getByRole('button', { name: 'Suggest a fix' }).click();
+    await d.getByRole('button', { name: 'Another spelling or regional form' }).click();
     await d.getByRole('textbox', { name: 'Your form', exact: true }).fill('majaribiyo');
     await d.getByRole('button', { name: 'Send suggestion' }).click();
     check('regional form sent', await visible(d, 'Asante!', 45000));
@@ -481,20 +484,21 @@ async function main() {
 
     console.log('4i. fixing a dictionary example and its equivalents (spec 34 §20)');
     await d.goto(`${BASE}${WORD}`);
-    await d.getByRole('button', { name: 'Suggest an edit' }).click();
-    await d.getByRole('menuitem', { name: 'Fix a translation' }).click();
-    check('fix mode offers "Fix this example"', await d.getByRole('button', { name: 'Fix this example' }).first().waitFor({ timeout: 15000 }).then(() => true, () => false));
-    await d.getByRole('button', { name: 'Fix this example' }).first().click();
+    await d.getByRole('button', { name: 'Suggest a fix' }).click();
+    check('the sheet offers fixing the example, showing its sentence', await d.getByRole('button', { name: /Fix the example and its translations/ }).first().waitFor({ timeout: 15000 }).then(() => true, () => false));
+    await d.getByRole('button', { name: /Fix the example and its translations/ }).first().click();
     const dgNow = await d.getByRole('textbox', { name: 'In Digo', exact: true }).inputValue().catch(() => '');
     const swNow = await d.getByRole('textbox', { name: 'In Swahili', exact: true }).inputValue().catch(() => '');
     check('…one form with the Digo and both translations, as they are now', dgNow === 'Ni mfano wa majaribio.' && swNow.length > 0, [dgNow, swNow]);
     await shot(d, '26-example-fix');
+    // Cancel goes back to the choices.
     await d.keyboard.press('Escape');
-    await d.getByRole('button', { name: 'Fix the Swahili equivalents' }).click();
+    await d.getByRole('button', { name: /Swahili words for it/ }).click();
     check('the Swahili equivalents open as a list, one field per word', await d.getByRole('textbox', { name: 'Word or phrase 1' }).waitFor({ timeout: 15000 }).then(() => true, () => false));
     await d.getByRole('button', { name: 'Add another' }).click();
     check('…with room to add one', await d.getByRole('textbox', { name: /Word or phrase 2/ }).isVisible().catch(() => false));
     await shot(d, '27-equivalents-fix');
+    await d.keyboard.press('Escape');
     await d.keyboard.press('Escape');
 
     console.log('5. phone layout, offline, feedback');

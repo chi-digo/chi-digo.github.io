@@ -126,6 +126,7 @@ export function WordSuggest({
   panelKey,
   contributions = 'all',
   onFix,
+  hideMenu = false,
 }: {
   entry: DictionaryEntry;
   open: (f: Form) => void;
@@ -133,6 +134,8 @@ export function WordSuggest({
   contributions?: 'all' | 'flag_only';
   /** Turn fix mode on (spec 34 §20.5). */
   onFix?: () => void;
+  /** Only the suggestions under review: the word page's way in is its fix sheet (UX-4). */
+  hideMenu?: boolean;
 }) {
   const c = useTranslations().contribute;
   const [menu, setMenu] = useState(false);
@@ -149,7 +152,7 @@ export function WordSuggest({
 
   return (
     <div>
-      {flagOnly ? (
+      {hideMenu ? null : flagOnly ? (
         <button type="button" className={styles.textBtn} onClick={() => open({ kind: 'flag' })}>{c.word_menu_flag}</button>
       ) : (
         <>

@@ -955,7 +955,22 @@
     "type_equivalents_fix": "Rekebisho la maneno yanayolingana",
     "error_too_many": "Maneno ni mengi mno. Acha yale yanayotumika zaidi.",
     "error_duplicate": "Neno moja limejirudia.",
-    "error_too_long": "Neno au kifungu kipya kisizidi herufi 60."
+    "error_too_long": "Neno au kifungu kipya kisizidi herufi 60.",
+    "fix_line_prompt": "Umeona kitu kisicho sahihi?",
+    "fix_line_link": "Pendekeza marekebisho",
+    "fix_sheet_title": "Pendekeza kwa {word}",
+    "fix_step": "{n} kati ya {total}",
+    "fix_pick_meaning": "Chagua maana unayotaka kurekebisha.",
+    "fix_meaning": "Maana {n}",
+    "fix_all_meanings": "Maana zote",
+    "fix_what": "Unataka kurekebisha nini?",
+    "fix_opt_definition": "Boresha maana hii",
+    "fix_opt_definition_hint": "Iandike kwa uwazi zaidi, au ongeza maana mpya",
+    "fix_opt_example": "Rekebisha mfano na tafsiri zake",
+    "fix_opt_add_example": "Ongeza mfano mpya",
+    "fix_opt_eq_sw": "Maneno ya Kiswahili yanayolingana",
+    "fix_opt_eq_en": "Maneno ya Kiingereza yanayolingana",
+    "fix_example_label": "Mfano"
   },
   "review": {
     "ui_alone_off": "Marekebisho ya maandishi ya tovuti yanahitaji wakaguzi wawili; mengine pale tu hakuna mwingine wa kuthibitisha.",

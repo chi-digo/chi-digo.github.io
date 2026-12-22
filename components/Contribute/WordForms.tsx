@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { RadioGroup, Select, TextArea, TextField } from '@chi-digo/design-system';
 import { useLocale, useTranslations } from '@/lib/i18n/context';
 import { msg, useContributionDraft } from '@/lib/contributions/client';
@@ -16,6 +17,8 @@ interface EntryFormProps {
   onClose: () => void;
   entry: DictionaryEntry;
   onSubmitted?: () => void;
+  /** The meaning chosen in the fix sheet, quoted above the form (UX-4). */
+  quote?: ReactNode;
 }
 
 const target = (entry: DictionaryEntry) => ({ target_type: 'word' as const, target_id: entry.id });
@@ -27,7 +30,7 @@ const senseText = (entry: DictionaryEntry, n: number, locale: Locale) => {
 };
 
 /** "Improve this definition": replace a sense's text in the reader's language, or add a new meaning. */
-export function DefinitionForm({ open, onClose, entry, onSubmitted, senseId }: EntryFormProps & { senseId: number }) {
+export function DefinitionForm({ open, onClose, entry, onSubmitted, quote, senseId }: EntryFormProps & { senseId: number }) {
   const c = useTranslations().contribute;
   const { locale } = useLocale();
   const key = `definition_update:${entry.id}:${senseId}:${locale}`;
@@ -41,6 +44,7 @@ export function DefinitionForm({ open, onClose, entry, onSubmitted, senseId }: E
   return (
     <ContributionDialog
       open={open}
+      quote={quote}
       onClose={onClose}
       type="definition_update"
       title={c.word_improve}
@@ -76,7 +80,7 @@ export function DefinitionForm({ open, onClose, entry, onSubmitted, senseId }: E
 }
 
 /** "Add an example sentence": Digo first, translations optional. */
-export function ExampleForm({ open, onClose, entry, onSubmitted, senseId }: EntryFormProps & { senseId?: number }) {
+export function ExampleForm({ open, onClose, entry, onSubmitted, quote, senseId }: EntryFormProps & { senseId?: number }) {
   const c = useTranslations().contribute;
   const { locale } = useLocale();
   const key = `example_sentence:${entry.id}`;
@@ -87,6 +91,7 @@ export function ExampleForm({ open, onClose, entry, onSubmitted, senseId }: Entr
   return (
     <ContributionDialog
       open={open}
+      quote={quote}
       onClose={onClose}
       type="example_sentence"
       title={c.word_menu_example}
@@ -117,7 +122,7 @@ export function ExampleForm({ open, onClose, entry, onSubmitted, senseId }: Entr
 }
 
 /** "Another spelling or regional form". The region comes from the common fields. */
-export function VariantForm({ open, onClose, entry, onSubmitted }: EntryFormProps) {
+export function VariantForm({ open, onClose, entry, onSubmitted, quote }: EntryFormProps) {
   const c = useTranslations().contribute;
   const key = `spelling_variant:${entry.id}`;
   const [draft, setDraft, clear] = useContributionDraft(key, { form: '', kind: 'dialect' as 'spelling' | 'dialect' });
@@ -126,6 +131,7 @@ export function VariantForm({ open, onClose, entry, onSubmitted }: EntryFormProp
   return (
     <ContributionDialog
       open={open}
+      quote={quote}
       onClose={onClose}
       type="spelling_variant"
       title={c.word_menu_variant}
@@ -157,7 +163,7 @@ export function VariantForm({ open, onClose, entry, onSubmitted }: EntryFormProp
 const FLAG_REASONS = ['wrong_word', 'wrong_meaning', 'offensive', 'duplicate', 'other'] as const;
 
 /** "Something's wrong": private to the dictionary editors, never published. */
-export function FlagForm({ open, onClose, entry, onSubmitted }: EntryFormProps) {
+export function FlagForm({ open, onClose, entry, onSubmitted, quote }: EntryFormProps) {
   const c = useTranslations().contribute;
   const key = `entry_flag:${entry.id}`;
   const [draft, setDraft, clear] = useContributionDraft(key, { reason: '' as (typeof FLAG_REASONS)[number] | '', detail: '' });
@@ -165,6 +171,7 @@ export function FlagForm({ open, onClose, entry, onSubmitted }: EntryFormProps) 
   return (
     <ContributionDialog
       open={open}
+      quote={quote}
       onClose={onClose}
       type="entry_flag"
       title={c.word_menu_flag}
@@ -234,7 +241,7 @@ export function NewWordForm({ open, onClose, onSubmitted, headword = '' }: { ope
  * "Fix this example" (spec 34 §20, owner 2026-11-12): the Digo sentence and its Swahili and English are
  * fixed together, so they always say the same thing. Each is prefilled with what the dictionary says now.
  */
-export function ExampleFixForm({ open, onClose, entry, onSubmitted, senseId, index }: EntryFormProps & { senseId: number; index: number }) {
+export function ExampleFixForm({ open, onClose, entry, onSubmitted, quote, senseId, index }: EntryFormProps & { senseId: number; index: number }) {
   const c = useTranslations().contribute;
   const ex = entry.senses.find((s) => s.sense_id === senseId)?.examples[index];
   const key = `example_fix:${entry.id}:${senseId}:${index}`;
@@ -251,6 +258,7 @@ export function ExampleFixForm({ open, onClose, entry, onSubmitted, senseId, ind
   return (
     <ContributionDialog
       open={open}
+      quote={quote}
       onClose={onClose}
       type="example_fix"
       title={c.ex_fix_title}
@@ -274,7 +282,7 @@ export function ExampleFixForm({ open, onClose, entry, onSubmitted, senseId, ind
 }
 
 /** "Fix the Swahili (or English) equivalents": a list, one word or short phrase per field (spec 34 §20). */
-export function EquivalentsForm({ open, onClose, entry, onSubmitted, lang }: EntryFormProps & { lang: 'sw' | 'en' }) {
+export function EquivalentsForm({ open, onClose, entry, onSubmitted, quote, lang }: EntryFormProps & { lang: 'sw' | 'en' }) {
   const c = useTranslations().contribute;
   const current = (lang === 'en' ? entry.equivalents_en : entry.equivalents_sw) ?? [];
   const key = `equivalents_fix:${entry.id}:${lang}`;
@@ -284,6 +292,7 @@ export function EquivalentsForm({ open, onClose, entry, onSubmitted, lang }: Ent
   return (
     <ContributionDialog
       open={open}
+      quote={quote}
       onClose={onClose}
       type="equivalents_fix"
       title={lang === 'en' ? c.eq_fix_title_en : c.eq_fix_title_sw}

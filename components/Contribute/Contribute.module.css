@@ -388,3 +388,114 @@
   margin: var(--space-2) 0;
   font-size: 0.9rem;
 }
+
+/* The word page's single way in to suggestions (ISSUES UX-4) */
+.fixLine {
+  margin: var(--space-6) 0 var(--space-2);
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+}
+
+.fixStep {
+  margin: 0;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+
+.fixCards,
+.fixOptions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fixCards li + li {
+  margin-top: var(--space-2);
+}
+
+.fixCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-3);
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle, rgba(14, 26, 42, 0.14));
+  background: transparent;
+  color: var(--fg-heading);
+  font: inherit;
+  cursor: pointer;
+}
+
+.fixCard:hover,
+.fixCard:focus-visible {
+  border-color: var(--fg-link);
+}
+
+.fixCardText {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.fixCardExample {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--fg-muted);
+}
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 10px;
+  background: rgba(14, 26, 42, 0.05);
+  color: var(--fg-heading);
+}
+
+.quoteLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.quoteText {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.fixWhat {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--fg-heading);
+}
+
+.fixOptions li {
+  border-top: 1px solid var(--border-subtle, rgba(14, 26, 42, 0.1));
+}
+
+.fixOptions button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-3) 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--fg-heading);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.fixOptions small {
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+}

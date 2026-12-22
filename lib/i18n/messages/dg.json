@@ -955,7 +955,22 @@
     "type_equivalents_fix": "Rekebisho ra maneno ganagolingana",
     "error_too_many": "Maneno ni manji muno. Rekeza garigo ganahumirwa zaidi.",
     "error_duplicate": "Neno mwenga rikadzirudia.",
-    "error_too_long": "Neno au chifungu chiphya chisizidi arufu 60."
+    "error_too_long": "Neno au chifungu chiphya chisizidi arufu 60.",
+    "fix_line_prompt": "Uwona chitu chisicho sawa?",
+    "fix_line_link": "Pendekeza marekebisho",
+    "fix_sheet_title": "Pendekeza kwa {word}",
+    "fix_step": "{n} kati ya {total}",
+    "fix_pick_meaning": "Chagua maana unayotaka kurekebisha.",
+    "fix_meaning": "Maana {n}",
+    "fix_all_meanings": "Maana zosi",
+    "fix_what": "Unataka kurekebisha nini?",
+    "fix_opt_definition": "Boresha maana hino",
+    "fix_opt_definition_hint": "Iandike kpwa ujeri zaidi, au enjereza maana mphya",
+    "fix_opt_example": "Rekebisha mfano na tafsiri zakpwe",
+    "fix_opt_add_example": "Enjereza mfano mphya",
+    "fix_opt_eq_sw": "Maneno ga Chiswahili",
+    "fix_opt_eq_en": "Maneno ga Chingereza",
+    "fix_example_label": "Mfano"
   },
   "review": {
     "ui_alone_off": "",
