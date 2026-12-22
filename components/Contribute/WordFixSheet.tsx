@@ -93,7 +93,7 @@ export function WordFixSheet({ headword, entries, contributions = 'all' }: {
         <button type="button" className={styles.textBtn} onClick={start}>{c.fix_line_link}</button>
       </p>
 
-      <BottomSheet open={open && !form} onClose={closeAll} title={c.fix_sheet_title.replace('{word}', clean(headword))} size="half">
+      <BottomSheet open={open && !form} onClose={closeAll} title={c.fix_sheet_title.replace('{word}', clean(headword))} size="content">
         <div className={styles.sheet}>
           <p className={styles.fixStep} aria-live="polite">{c.fix_step.replace('{n}', String(shown)).replace('{total}', String(total))}</p>
           {!current ? (
